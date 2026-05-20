@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Gearset Tracker</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --bg-panel: #1e1e1e;
+            --bg-card: #2a2a2a;
+            --accent-green: #388e3c;
+            --accent-green-hover: #4caf50;
+            --accent-blue: #1976d2;
+            --accent-red: #d32f2f;
+            --accent-red-hover: #f44336;
+            --text-main: #e0e0e0;
+            --text-muted: #aaaaaa;
+            --text-enchant: #aa77ff;
+            --border: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #ffffff;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .panel {
+            background: var(--bg-panel);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            margin-bottom: 25px;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Preset Row Layout */
+        .presets-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        /* Add Item Interactive Bar */
+        .add-item-bar {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        select, button {
+            padding: 10px 14px;
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        button {
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: #3d3d3d;
+            border-color: #555;
+        }
+
+        .btn-accent {
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+        }
+
+        .btn-accent:hover {
+            background-color: #2196f3;
+        }
+
+        .btn-export {
+            background-color: var(--accent-green);
+            color: white;
+            border: none;
+            margin-left: auto;
+        }
+
+        .btn-export:hover {
+            background-color: var(--accent-green-hover);
+        }
+
+        /* Active Build List View */
+        .active-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .item-row {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 15px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .item-main-line {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-right: 40px; /* Spacer for Delete button */
+        }
+
+        .item-label-group {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .item-type-display {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .item-category-tag {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .material-select {
+            padding: 5px 10px;
+            font-size: 0.9rem;
+        }
+
+        .btn-delete {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            font-size: 1.3rem;
+            padding: 2px 8px;
+            line-height: 1;
+        }
+
+        .btn-delete:hover {
+            color: var(--accent-red-hover);
+            background: transparent;
+        }
+
+        /* Enchants Dropdown Matrix Row */
+        .enchants-inline-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px 20px;
+            background: var(--bg-card);
+            padding: 12px;
+            border-radius: 4px;
+        }
+
+        .enchant-selector-block {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+
+        .enchant-label {
+            color: var(--text-enchant);
+            min-width: 110px;
+        }
+
+        .level-select {
+            padding: 4px 8px;
+            font-size: 0.85rem;
+            background: var(--bg-panel);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+            font-style: italic;
+            border: 2px dashed var(--border);
+            border-radius: 6px;
+        }
+
+        #receipt-print-window {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .add-item-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .btn-export {
+                margin-left: 0;
+                width: 100%;
+            }
+            .item-main-line {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+
+        /* Printable PDF Stylesheet Rules */
+        @media print {
+            body {
+                background: white !important;
+                color: black !important;
+                padding: 0;
+            }
+            .container, .panel, header {
+                display: none !important;
+            }
+            #receipt-print-window {
+                display: block !important;
+                font-family: 'Courier New', Courier, monospace;
+                padding: 30px;
+                max-width: 500px;
+                margin: 0 auto;
+                background: white;
+                color: black;
+            }
+            .receipt-header {
+                text-align: center;
+                margin-bottom: 25px;
+                border-bottom: 2px dashed #000;
+                padding-bottom: 12px;
+            }
+            .receipt-section {
+                margin-bottom: 20px;
+            }
+            .receipt-section-title {
+                font-weight: bold;
+                text-transform: uppercase;
+                margin-bottom: 8px;
+                font-size: 1.1rem;
+                border-bottom: 1px dashed #000;
+                padding-bottom: 2px;
+            }
+            .receipt-item {
+                margin-bottom: 10px;
+                padding-left: 5px;
+            }
+            .receipt-item-line {
+                display: flex;
+                justify-content: space-between;
+                font-weight: bold;
+            }
+            .receipt-enchant {
+                padding-left: 15px;
+                font-size: 0.9rem;
+                color: #333;
+            }
+            .summary-line {
+                display: flex;
+                justify-content: space-between;
+                font-size: 0.95rem;
+                margin-bottom: 4px;
+            }
+            .receipt-footer {
+                border-top: 2px dashed #000;
+                margin-top: 25px;
+                padding-top: 12px;
+                text-align: center;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Gearset Specification Dashboard</h1>
+            <p style="color: var(--text-muted)">Configure precise item properties, tier structures, and enchant parameters</p>
+        </header>
+
+        <!-- Presets and Modification Panel -->
+        <div class="panel">
+            <div class="panel-title">Preset Profiles</div>
+            <div class="presets-row">
+                <button onclick="applyPreset('clear')">Clear Workspace</button>
+                <button onclick="applyPreset('basic')">Basic Set</button>
+                <button onclick="applyPreset('full')">Full Set</button>
+                <button onclick="applyPreset('maxed')">Maxed Set</button>
+                <button class="btn-export" onclick="exportToPDF()">Export PDF Receipt</button>
+            </div>
+
+            <div class="panel-title">Add Custom Equipment Slot</div>
+            <div class="add-item-bar">
+                <select id="add-material">
+                    <option value="Netherite">Netherite</option>
+                    <option value="Diamond">Diamond</option>
+                    <option value="Iron">Iron</option>
+                    <option value="Gold">Gold</option>
+                    <option value="Leather/Wood">Leather / Wooden</option>
+                </select>
+                <select id="add-item-type"></select>
+                <button class="btn-accent" onclick="handleAddNewItem()">Add to Equipment List</button>
+            </div>
+        </div>
+
+        <!-- Active Modification Target Workspace -->
+        <div class="active-list" id="workspace">
+            <!-- Items injected by engine -->
+        </div>
+    </div>
+
+    <!-- Hidden Layout Template Output for Print Engines -->
+    <div id="receipt-print-window"></div>
+
+    <script>
+        // Complete structural dictionary compiled from the system documentation reference rules
+        const rawItemsConfig = {
+            "Armor": [
+                { type: "Helmet", enchants: { "Mending": [1], "Protection": [1,2,3,4], "Projectile Protection": [1,2,3,4], "Blast Protection": [1,2,3,4], "Fire Protection": [1,2,3,4], "Unbreaking": [1,2,3], "Respiration": [1,2,3], "Aqua Affinity": [1], "Thorns": [1,2,3] } },
+                { type: "Chestplate", enchants: { "Mending": [1], "Protection": [1,2,3,4], "Projectile Protection": [1,2,3,4], "Blast Protection": [1,2,3,4], "Fire Protection": [1,2,3,4], "Unbreaking": [1,2,3], "Thorns": [1,2,3] } },
+                { type: "Leggings", enchants: { "Mending": [1], "Protection": [1,2,3,4], "Projectile Protection": [1,2,3,4], "Blast Protection": [1,2,3,4], "Fire Protection": [1,2,3,4], "Unbreaking": [1,2,3], "Thorns": [1,2,3], "Swift Sneak": [1,2,3] } },
+                { type: "Boots", enchants: { "Mending": [1], "Protection": [1,2,3,4], "Projectile Protection": [1,2,3,4], "Blast Protection": [1,2,3,4], "Fire Protection": [1,2,3,4], "Feather Falling": [1,2,3,4], "Unbreaking": [1,2,3], "Depth Strider": [1,2,3], "Frost Walker": [1,2], "Soul Speed": [1,2,3], "Thorns": [1,2,3] } }
+            ],
+            "Weapons": [
+                { type: "Sword", enchants: { "Unbreaking": [1,2,3], "Mending": [1], "Sharpness": [1,2,3,4,5], "Smite": [1,2,3,4,5], "Bane of Arthropods": [1,2,3,4,5], "Sweeping Edge": [1,2,3], "Looting": [1,2,3], "Fire Aspect": [1,2], "Knockback": [1,2] } },
+                { type: "Spear", enchants: { "Unbreaking": [1,2,3], "Mending": [1], "Sharpness": [1,2,3,4,5], "Smite": [1,2,3,4,5], "Bane of Arthropods": [1,2,3,4,5], "Looting": [1,2,3], "Lunge": [1,2,3], "Fire Aspect": [1,2], "Knockback": [1,2] } },
+                { type: "Axe", enchants: { "Unbreaking": [1,2,3], "Mending": [1], "Efficiency": [1,2,3,4,5], "Sharpness": [1,2,3,4,5], "Smite": [1,2,3,4,5], "Bane of Arthropods": [1,2,3,4,5], "Cleaving": [1,2,3], "Silk Touch": [1], "Fortune": [1,2,3] } },
+                { type: "Mace", enchants: { "Unbreaking": [1,2,3], "Mending": [1], "Wind Burst": [1,2,3], "Fire Aspect": [1,2], "Density": [1,2,3,4,5], "Breach": [1,2,3,4], "Smite": [1,2,3,4,5], "Bane of Arthropods": [1,2,3,4,5] } },
+                { type: "Bow", enchants: { "Infinity": [1], "Mending": [1], "Power": [1,2,3,4,5], "Unbreaking": [1,2,3], "Flame": [1], "Punch": [1,2] } },
+                { type: "Crossbow", enchants: { "Quick Charge": [1,2,3], "Multishot": [1], "Piercing": [1,2,3,4], "Unbreaking": [1,2,3], "Mending": [1] } },
+                { type: "Trident", enchants: { "Mending": [1], "Unbreaking": [1,2,3], "Loyalty": [1,2,3], "Channeling": [1], "Riptide": [1,2,3], "Impaling": [1,2,3,4,5] } }
+            ],
+            "Tools": [
+                { type: "Pickaxe", enchants: { "Unbreaking": [1,2,3], "Mending": [1], "Fortune": [1,2,3], "Silk Touch": [1], "Efficiency": [1,2,3,4,5] } },
+                { type: "Shovel", enchants: { "Unbreaking": [1,2,3], "Mending": [1], "Efficiency": [1,2,3,4,5], "Silk Touch": [1], "Fortune": [1,2,3] } },
+                { type: "Hoe", enchants: { "Unbreaking": [1,2,3], "Mending": [1], "Efficiency": [1,2,3,4,5], "Silk Touch": [1], "Fortune": [1,2,3] } },
+                { type: "Fishing Rod", enchants: { "Unbreaking": [1,2,3], "Mending": [1], "Luck of the Sea": [1,2,3], "Lure": [1,2,3] } },
+                { type: "Shears", enchants: { "Unbreaking": [1,2,3], "Mending": [1], "Efficiency": [1,2,3,4,5], "Silk Touch": [1] } },
+                { type: "Flint and Steel", enchants: { "Unbreaking": [1,2,3], "Mending": [1] } },
+                { type: "Shield", enchants: { "Unbreaking": [1,2,3], "Mending": [1] } },
+                { type: "Carrot on a Stick", enchants: { "Unbreaking": [1,2,3], "Mending": [1] } },
+                { type: "Warped Fungus on a Stick", enchants: { "Unbreaking": [1,2,3], "Mending": [1] } },
+                { type: "Elytra", enchants: { "Unbreaking": [1,2,3], "Mending": [1] } },
+                { type: "Brush", enchants: { "Unbreaking": [1,2,3], "Mending": [1] } }
+            ]
+        };
+
+        // Flat dynamic collection array holding active workspace instances
+        let activeBuildItems = [];
+        let runningIdCounter = 0;
+
+        // Document Initialization
+        window.onload = function() {
+            populateAddItemDropdown();
+            applyPreset('clear');
+        };
+
+        function populateAddItemDropdown() {
+            const dropdown = document.getElementById('add-item-type');
+            dropdown.innerHTML = '';
+            for (const [category, items] of Object.entries(rawItemsConfig)) {
+                const group = document.createElement('optgroup');
+                group.label = category;
+                items.forEach(item => {
+                    const opt = document.createElement('option');
+                    opt.value = `${category}:${item.type}`;
+                    opt.innerText = item.type;
+                    group.appendChild(opt);
+                });
+                dropdown.appendChild(group);
+            }
+        }
+
+        function handleAddNewItem(category = null, type = null, material = "Diamond", forcedEnchants = null) {
+            if (!category || !type) {
+                const dropVal = document.getElementById('add-item-type').value.split(':');
+                category = dropVal[0];
+                type = dropVal[1];
+                material = document.getElementById('add-material').value;
+            }
+
+            const schemaTemplate = rawItemsConfig[category].find(i => i.type === type);
+            if (!schemaTemplate) return;
+
+            const newId = ++runningIdCounter;
+            
+            // Build default enchant level bindings dictionary
+            let initialEnchantLevels = {};
+            Object.keys(schemaTemplate.enchants).forEach(enchName => {
+                initialEnchantLevels[enchName] = 0; // 0 represents completely un-enchanted state
+            });
+
+            if (forcedEnchants) {
+                Object.entries(forcedEnchants).forEach(([eName, eLvl]) => {
+                    if (eName in initialEnchantLevels) {
+                        initialEnchantLevels[eName] = eLvl;
+                    }
+                });
+            }
+
+            activeBuildItems.push({
+                id: newId,
+                category: category,
+                type: type,
+                material: material,
+                enchants: initialEnchantLevels,
+                schema: schemaTemplate.enchants
+            });
+
+            renderWorkspace();
+        }
+
+        function removeItem(id) {
+            activeBuildItems = activeBuildItems.filter(item => item.id !== id);
+            renderWorkspace();
+        }
+
+        function updateItemMaterial(id, newMaterial) {
+            const match = activeBuildItems.find(item => item.id === id);
+            if (match) match.material = newMaterial;
+        }
+
+        function updateItemEnchantLevel(id, enchantName, level) {
+            const match = activeBuildItems.find(item => item.id === id);
+            if (match) match.enchants[enchantName] = parseInt(level);
+        }
+
+        // Render Current Active Workspace UI State
+        function renderWorkspace() {
+            const container = document.getElementById('workspace');
+            container.innerHTML = '';
+
+            if (activeBuildItems.length === 0) {
+                container.innerHTML = '<div class="empty-state">No equipment currently slotted. Use the creator tool or profiles panel above to begin.</div>';
+                return;
+            }
+
+            activeBuildItems.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'item-row';
+
+                const mainLine = document.createElement('div');
+                mainLine.className = 'item-main-line';
+
+                const labelGroup = document.createElement('div');
+                labelGroup.className = 'label-group';
+                
+                const typeDisplay = document.createElement('div');
+                typeDisplay.className = 'item-type-display';
+                typeDisplay.innerText = item.type;
+
+                const catTag = document.createElement('span');
+                catTag.className = 'item-category-tag';
+                catTag.innerText = item.category;
+
+                labelGroup.appendChild(typeDisplay);
+                labelGroup.appendChild(catTag);
+
+                // Material Selector Select Injection
+                const matSelect = document.createElement('select');
+                matSelect.className = 'material-select';
+                const mats = ["Netherite", "Diamond", "Iron", "Gold", "Leather/Wood"];
+                mats.forEach(m => {
+                    const opt = document.createElement('option');
+                    opt.value = m;
+                    opt.innerText = m;
+                    if (item.material === m) opt.selected = true;
+                    matSelect.appendChild(opt);
+                });
+                matSelect.onchange = (e) => updateItemMaterial(item.id, e.target.value);
+
+                mainLine.appendChild(labelGroup);
+                mainLine.appendChild(matSelect);
+
+                // Inline Removal Trigger Button
+                const delBtn = document.createElement('button');
+                delBtn.className = 'btn-delete';
+                delBtn.innerHTML = '&times;';
+                delBtn.onclick = () => removeItem(item.id);
+                row.appendChild(delBtn);
+
+                // Enchants Dropdowns Container Grid Injection
+                const enchantsGrid = document.createElement('div');
+                enchantsGrid.className = 'enchants-inline-grid';
+
+                Object.entries(item.schema).forEach(([enchName, levels]) => {
+                    const block = document.createElement('div');
+                    block.className = 'enchant-selector-block';
+
+                    const lbl = document.createElement('span');
+                    lbl.className = 'enchant-label';
+                    lbl.innerText = enchName;
+
+                    const lvlSelect = document.createElement('select');
+                    lvlSelect.className = 'level-select';
+                    
+                    const noneOpt = document.createElement('option');
+                    noneOpt.value = 0;
+                    noneOpt.innerText = "None";
+                    lvlSelect.appendChild(noneOpt);
+
+                    levels.forEach(lvl => {
+                        const opt = document.createElement('option');
+                        opt.value = lvl;
+                        opt.innerText = `Lvl ${lvl}`;
+                        if (item.enchants[enchName] === lvl) opt.selected = true;
+                        lvlSelect.appendChild(opt);
+                    });
+
+                    lvlSelect.onchange = (e) => updateItemEnchantLevel(item.id, enchName, e.target.value);
+
+                    block.appendChild(lbl);
+                    block.appendChild(lvlSelect);
+                    enchantsGrid.appendChild(block);
+                });
+
+                row.appendChild(mainLine);
+                row.appendChild(enchantsGrid);
+                container.appendChild(row);
+            });
+        }
+
+        // Preset Business Logic Controls
+        function applyPreset(presetType) {
+            activeBuildItems = [];
+            
+            if (presetType === 'clear') {
+                renderWorkspace();
+                return;
+            }
+
+            if (presetType === 'basic') {
+                // Armor + Sword, Axe, Pickaxe
+                handleAddNewItem("Armor", "Helmet", "Diamond");
+                handleAddNewItem("Armor", "Chestplate", "Diamond");
+                handleAddNewItem("Armor", "Leggings", "Diamond");
+                handleAddNewItem("Armor", "Boots", "Diamond");
+                handleAddNewItem("Weapons", "Sword", "Diamond");
+                handleAddNewItem("Weapons", "Axe", "Diamond");
+                handleAddNewItem("Tools", "Pickaxe", "Diamond");
+            } 
+            else if (presetType === 'full') {
+                // Armor, Sword, Spear, Pickaxe, Axe, Shovel, Hoe with baseline high-tier variants
+                const fullBuildTargets = [
+                    { cat: "Armor", type: "Helmet" },
+                    { cat: "Armor", type: "Chestplate" },
+                    { cat: "Armor", type: "Leggings" },
+                    { cat: "Armor", type: "Boots" },
+                    { cat: "Weapons", type: "Sword" },
+                    { cat: "Weapons", type: "Spear" },
+                    { cat: "Tools", type: "Pickaxe" },
+                    { cat: "Weapons", type: "Axe" },
+                    { cat: "Tools", type: "Shovel" },
+                    { cat: "Tools", type: "Hoe" }
+                ];
+
+                fullBuildTargets.forEach(target => {
+                    let baselineEnchants = {
+                        "Protection": 4,
+                        "Mending": 1,
+                        "Efficiency": 5,
+                        "Unbreaking": 3
+                    };
+                    handleAddNewItem(target.cat, target.type, "Diamond", baselineEnchants);
+                });
+            } 
+            else if (presetType === 'maxed') {
+                // All items from dictionary saturated completely with absolute maximum level capabilities
+                for (const [category, items] of Object.entries(rawItemsConfig)) {
+                    items.forEach(item => {
+                        let absoluteMaxEnchants = {};
+                        Object.entries(item.enchants).forEach(([eName, levels]) => {
+                            absoluteMaxEnchants[eName] = Math.max(...levels);
+                        });
+                        handleAddNewItem(category, item.type, "Netherite", absoluteMaxEnchants);
+                    });
+                }
+            }
+        }
+
+        // Receipt Inventory Compiler Engine & Window Native Callout
+        function exportToPDF() {
+            if (activeBuildItems.length === 0) {
+                alert("Your current modification canvas is blank! Add equipment before creating a specification manifest document.");
+                return;
+            }
+
+            const printArea = document.getElementById('receipt-print-window');
+            
+            // Counters dictionaries tracking totals for the materials invoice summary
+            let itemInventorySummaryCount = {};
+            let globalEnchantSummaryCount = {};
+
+            let currentReceiptItemsOutputString = "";
+            let categoryBreakdownCache = {};
+
+            activeBuildItems.forEach(item => {
+                // Log and process component item inventory totals
+                const itemLookupKey = `${item.material} ${item.type}`;
+                itemInventorySummaryCount[itemLookupKey] = (itemInventorySummaryCount[itemLookupKey] || 0) + 1;
+
+                if (!categoryBreakdownCache[item.category]) {
+                    categoryBreakdownCache[item.category] = "";
+                }
+
+                let currentItemString = `  <div class="receipt-item">\n`;
+                currentItemString += `    <div class="receipt-item-line"><span>${item.material} ${item.type}</span></div>\n`;
+
+                Object.entries(item.enchants).forEach(([eName, level]) => {
+                    if (level > 0) {
+                        currentItemString += `    <div class="receipt-enchant"> + ${eName} ${level}</div>\n`;
+                        
+                        // Log and process active level count references
+                        const enchantLookupKey = `${eName} ${level}`;
+                        globalEnchantSummaryCount[enchantLookupKey] = (globalEnchantSummaryCount[enchantLookupKey] || 0) + 1;
+                    }
+                });
+
+                currentItemString += `  </div>\n`;
+                categoryBreakdownCache[item.category] += currentItemString;
+            });
+
+            // Flatten dynamic category layouts back to item lines output string
+            for (const [categoryName, blocksString] of Object.entries(categoryBreakdownCache)) {
+                currentReceiptItemsOutputString += `<div class="receipt-section">\n`;
+                currentReceiptItemsOutputString += `  <div class="receipt-section-title">- ${categoryName} -</div>\n`;
+                currentReceiptItemsOutputString += blocksString;
+                currentReceiptItemsOutputString += `</div>\n`;
+            }
+
+            // Build Materials Invoice Sub-summary Section Output elements
+            let materialInvoiceSectionMarkup = `
+                <div class="receipt-section">
+                    <div class="receipt-section-title">== MANIFEST STOCK BILL ==</div>
+            `;
+            
+            materialInvoiceSectionMarkup += `<div style="font-weight:bold; margin: 4px 0 2px 0;">[Equipment Counts]</div>`;
+            Object.entries(itemInventorySummaryCount).forEach(([name, quantity]) => {
+                materialInvoiceSectionMarkup += `
+                    <div class="summary-line">
+                        <span>${name}</span>
+                        <span>x${quantity}</span>
+                    </div>`;
+            });
+
+            materialInvoiceSectionMarkup += `<div style="font-weight:bold; margin: 10px 0 2px 0;">[Applied Enchant Allocations]</div>`;
+            Object.entries(globalEnchantSummaryCount).forEach(([enchLabel, quantity]) => {
+                materialInvoiceSectionMarkup += `
+                    <div class="summary-line">
+                        <span>${enchLabel}</span>
+                        <span>x${quantity}</span>
+                    </div>`;
+            });
+            materialInvoiceSectionMarkup += `</div>`;
+
+            // Merge component blocks to finalize unified paper printing template targets
+            printArea.innerHTML = `
+                <div class="receipt-header">
+                    <h2>GEARSET MANIFEST INVOICE</h2>
+                    <p>${new Date().toLocaleDateString()} - System Architecture Build</p>
+                </div>
+                <div class="receipt-section">
+                    <div class="receipt-section-title">== EQUIPMENT LIST ==</div>
+                </div>
+                ${currentReceiptItemsOutputString}
+                ${materialInvoiceSectionMarkup}
+                <div class="receipt-footer">
+                    <p>End of Specification Record</p>
+                </div>
+            `;
+
+            window.print();
+        }
+    </script>
+</body>
+</html>
